@@ -108,6 +108,15 @@ body{
 }
 .login-logo p{font-size:.72rem;color:var(--mute);margin-top:3px}
 .login-orn{display:none} /* remove ornamento Art Déco */
+/* ── v4.9: DESCONTOS ── */
+.btn-desc{background:none;border:none;cursor:pointer;font-size:.95rem;opacity:.7;padding:0 2px}
+.btn-desc:hover{opacity:1}
+.desc-tag{font-size:.66rem;font-weight:700;color:var(--ok);background:var(--ok2);border-radius:99px;padding:2px 7px;margin-left:4px;white-space:nowrap}
+.desc-tag.pend{color:#9a7000;background:#fff3cf}
+.desc-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:.84rem}
+.desc-box .dr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.desc-box .dr b{color:var(--ink)}
+.desc-warn{color:var(--red);font-weight:600}
 /* ── v4.8: LOGIN POR USUÁRIO, BOAS-VINDAS E EDIÇÃO DE PESSOAL ── */
 .login-link{background:none;border:0;color:var(--pri);font-size:.72rem;cursor:pointer;text-decoration:underline;display:block;margin:14px auto 0;font-family:'Inter',sans-serif}
 #login-teste-lista{display:none;margin-top:8px;font-size:.72rem;color:var(--mute)}
@@ -727,7 +736,7 @@ button{cursor:pointer;transition:all .15s}
     <div class="login-logo">
       <span class="li" style="user-select:none"><svg class="bd-logo" viewBox="-1.5 0 100 100" width="68" height="68" role="img" aria-label="BarDesk"><path class="bd-b1" d="M22 8H50A19 19 0 0 1 50 46H22Z"/><path class="bd-b2" d="M22 50H54A21 21 0 0 1 54 92H22Z"/><circle class="bd-dot" cx="46" cy="48" r="6"/></svg></span>
       <h1>BarDesk</h1>
-      <p>Sistema de gestão para bares · v4.8</p>
+      <p>Sistema de gestão para bares · v4.9</p>
     </div>
     <form id="login-form" onsubmit="doLogin();return false" autocomplete="off">
       <div class="login-step-title">Entrar</div>
@@ -748,7 +757,7 @@ button{cursor:pointer;transition:all .15s}
     <div class="logo">
       <span class="li"><svg class="bd-logo" viewBox="-1.5 0 100 100" width="40" height="40" role="img" aria-label="BarDesk"><path class="bd-b1" d="M22 8H50A19 19 0 0 1 50 46H22Z"/><path class="bd-b2" d="M22 50H54A21 21 0 0 1 54 92H22Z"/><circle class="bd-dot" cx="46" cy="48" r="6"/></svg></span>
       <h1>BarDesk</h1>
-      <span class="ls">Latinos Bar · v4.8</span>
+      <span class="ls">Latinos Bar · v4.9</span>
       <span class="lp" id="sb-profile">—</span>
     </div>
     <nav>
@@ -757,6 +766,7 @@ button{cursor:pointer;transition:all .15s}
       <a onclick="goto('mesas',this)" data-page="mesas" data-acc="all"><span class="ic">⬡</span>Mesas & Comandas</a>
       <a onclick="goto('cozinha',this)" data-page="cozinha" data-acc="all"><span class="ic">◉</span>Cozinha</a>
       <a onclick="goto('alertas',this)" data-page="alertas" data-acc="gestao" data-mod="alertas"><span class="ic">⚠</span>Alertas <span id="nav-alertas-n" class="alert-badge" style="display:none;margin-left:6px">0</span></a>
+      <a onclick="goto('descontos',this)" data-page="descontos" data-acc="gestao" data-mod="descontos"><span class="ic">🏷</span>Descontos <span id="nav-desc-n" class="alert-badge" style="display:none;margin-left:6px">0</span></a>
       <a onclick="goto('caixa',this)" data-page="caixa" data-acc="admin"><span class="ic">◎</span>Fluxo de Caixa</a>
       <div class="nav-sec" data-acc="admin">Cadastros</div>
       <a onclick="goto('cardapio',this)" data-page="cardapio" data-acc="admin"><span class="ic">▣</span>Cardápio</a>
@@ -803,6 +813,9 @@ button{cursor:pointer;transition:all .15s}
           <div class="stat-card"><div class="lbl">Mesas Ocupadas</div><div class="val" id="d-mesas">0</div><div class="sub" id="d-mesas-sub">de 0 mesas</div></div>
           <div class="stat-card"><div class="lbl">Ticket Médio</div><div class="val gold" id="d-ticket">R$ 0,00</div><div class="sub">por comanda</div></div>
           <div class="stat-card"><div class="lbl">Alertas Estoque</div><div class="val red" id="d-alertas">0</div><div class="sub">itens em baixa</div></div>
+        </div>
+        <div class="card" id="d-desc-card" style="display:none;margin:14px 0;cursor:pointer" onclick="goto('descontos',null)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><div style="font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mute)">🏷 Descontos hoje</div><div style="font-family:'Outfit',sans-serif;font-size:1.3rem;font-weight:800;color:var(--ink)" id="d-desc-v">R$ 0,00</div></div><div style="font-size:.8rem;color:var(--mute);text-align:right" id="d-desc-s"></div></div>
         </div>
         <div class="g2">
           <div class="card"><h3>◈ Vendas por Hora</h3><div class="chart-area" id="chart-hora"></div><div class="txs" style="margin-top:7px;text-align:center;letter-spacing:1px">Cada barra = 1 hora do dia</div></div>
@@ -1000,6 +1013,24 @@ button{cursor:pointer;transition:all .15s}
       </div>
 
       <!-- AUDITORIA -->
+      <div id="page-descontos" class="page">
+        <div class="card">
+          <h3>🏷 Descontos</h3>
+          <p style="font-size:.82rem;color:var(--mute);margin:6px 0 10px">Todo preço abaixo da tabela fica registrado com quem deu, o motivo e quem aprovou.</p>
+          <div id="desc-config"></div>
+        </div>
+        <div class="card" style="margin-top:14px"><h3>Pedidos de aprovação</h3><div id="desc-pend" style="margin-top:6px"></div></div>
+        <div class="g2" style="margin-top:14px">
+          <div class="card"><h3>Hoje</h3><div id="desc-hoje" style="margin-top:6px"></div></div>
+          <div class="card"><h3>Este mês</h3><div id="desc-mes" style="margin-top:6px"></div></div>
+        </div>
+        <div class="g2" style="margin-top:14px">
+          <div class="card"><h3>Quem deu (mês)</h3><div id="desc-pessoa" style="margin-top:6px"></div></div>
+          <div class="card"><h3>Motivos (mês)</h3><div id="desc-motivo" style="margin-top:6px"></div></div>
+        </div>
+        <div class="card" style="margin-top:14px"><h3>Últimos descontos</h3><div style="overflow-x:auto"><table><thead><tr><th>Quando</th><th>Mesa</th><th>Item</th><th>De → Para</th><th>Valor</th><th>Quem deu</th><th>Motivo</th></tr></thead><tbody id="desc-ultimos"></tbody></table></div></div>
+      </div>
+
       <div id="page-alertas" class="page">
         <div class="card">
           <h3>⚠ Alertas de pedido repetido</h3>
@@ -1138,9 +1169,31 @@ button{cursor:pointer;transition:all .15s}
       <a onclick="goto('auditoria',null);closeDrawer()" data-acc="suporte"><span class="ic">🔎</span>Auditoria</a>
       <a onclick="goto('modulos',null);closeDrawer()" data-acc="suporte"><span class="ic">🧩</span>Módulos ativos</a>
       <a onclick="goto('alertas',null);closeDrawer()" data-acc="gestao" data-mod="alertas"><span class="ic">⚠</span>Alertas</a>
+      <a onclick="goto('descontos',null);closeDrawer()" data-acc="gestao" data-mod="descontos"><span class="ic">🏷</span>Descontos</a>
       <div class="nav-sec">Conta</div>
       <a onclick="logout()"><span class="ic">✕</span>Sair</a>
     </nav>
+  </div>
+</div>
+
+<!-- MODAL PREÇO ESPECIAL -->
+<div class="modal-overlay" id="modal-desc" style="z-index:1200">
+  <div class="modal">
+    <div class="modal-header"><h3>🏷 Preço especial</h3><button class="modal-close" onclick="closeModal('modal-desc')">✕</button></div>
+    <div class="modal-body">
+      <div style="font-size:.92rem;color:var(--ink);font-weight:700" id="md-item"></div>
+      <div style="font-size:.8rem;color:var(--mute);margin:2px 0 10px">Preço da tabela (unidade): <strong id="md-orig"></strong></div>
+      <div class="form-row"><div class="form-group"><label>Novo preço por unidade (R$)</label><input type="number" id="md-novo" step="0.01" min="0" inputmode="decimal" oninput="descPreview()"></div></div>
+      <div class="form-row"><div class="form-group"><label>Motivo</label><select id="md-motivo" onchange="descPreview()"><option value="">Selecione…</option><option>Cliente conhecido</option><option>Volume / caixa fechada</option><option>Cortesia</option><option>Erro de preço</option><option>Outro</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label>Observação (opcional)</label><input type="text" id="md-obs" maxlength="80"></div></div>
+      <div id="md-info" class="desc-box"></div>
+      <div id="md-regra" style="font-size:.74rem;color:var(--mute);margin-top:8px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="md-rem" style="margin-right:auto;display:none" onclick="removerDesc()">Remover desconto</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-desc')">Cancelar</button>
+      <button class="btn btn-primary" id="md-btn" onclick="confirmarDesc()">Aplicar</button>
+    </div>
   </div>
 </div>
 
@@ -1327,7 +1380,7 @@ themeToggle.addEventListener('click', () =>
 );
 
 /* ── TODO O JAVASCRIPT DO v2 (INALTERADO) ─────────────────── */
-const S={mesas:[],comandas:{},cardapio:[],estoque:[],pessoal:[],historico:[],transacoes:[],caixa:{aberto:false,saldo:0,movs:[]},clientes:[],auditoria:[],alertas:[],modulos:{alertas:true,caderneta:true,relatorios:true,historico:true},user:null,filter:'hoje'};
+const S={mesas:[],comandas:{},cardapio:[],estoque:[],pessoal:[],historico:[],transacoes:[],caixa:{aberto:false,saldo:0,movs:[]},clientes:[],auditoria:[],alertas:[],modulos:{alertas:true,caderneta:true,relatorios:true,historico:true,descontos:true},descConfig:{limitePct:5},descPedidos:[],user:null,filter:'hoje'};
 let mesaAtual=null;
 let cadClienteSingle=null,cadClientesSplit={},cadSelectingForIdx=null,cadDetalheAtual=null;
 let divManual=new Set();
@@ -1443,6 +1496,7 @@ function sha256(s){
 
 /* ── v4.6: MÓDULOS ATIVOS ── */
 const MODS=[
+  {id:'descontos',ic:'🏷',nome:'Descontos',desc:'Preço especial com limite por perfil, pedidos de aprovação e relatório para o proprietário.',pages:['descontos']},
   {id:'alertas',ic:'⚠',nome:'Alertas de pedido duplicado',desc:'Avisa quando outro garçom lança o mesmo item na mesma mesa em poucos minutos.',pages:['alertas']},
   {id:'caderneta',ic:'📒',nome:'Caderneta (fiado)',desc:'Contas de clientes pagas depois, com saldo e histórico.',pages:['caderneta']},
   {id:'relatorios',ic:'◈',nome:'Relatórios',desc:'Vendas e resultados por período.',pages:['relatorios']},
@@ -1451,9 +1505,9 @@ const MODS=[
 const MODS_CORE=[['◈','Dashboard'],['⬡','Mesas e comandas'],['◉','Cozinha'],['◎','Fluxo de caixa'],['▣','Cardápio'],['▦','Estoque'],['⊞','Cadastro de mesas'],['◐','Pessoal e permissões']];
 const MODS_SOON=[['🛒','Compras','Nota fiscal, preço por unidade e aumento de custo.'],['📶','Wi-Fi (LatinoConnect)','Portal cativo para o Wi-Fi dos clientes.']];
 const MOD_PERFIS={
-  'Bar':{alertas:true,caderneta:true,relatorios:true,historico:true},
-  'Restaurante':{alertas:true,caderneta:false,relatorios:true,historico:true},
-  'Lanchonete':{alertas:false,caderneta:false,relatorios:true,historico:true}
+  'Bar':{alertas:true,caderneta:true,relatorios:true,historico:true,descontos:true},
+  'Restaurante':{alertas:true,caderneta:false,relatorios:true,historico:true,descontos:true},
+  'Lanchonete':{alertas:false,caderneta:false,relatorios:true,historico:true,descontos:false}
 };
 function modOn(id){return !S.modulos||S.modulos[id]!==false;}
 function applyModulos(){
@@ -1494,12 +1548,157 @@ function renderModulos(){
   el('mod-soon').innerHTML=MODS_SOON.map(c=>`<div class="mod-row"><span class="mi">${c[0]}</span><div class="mt"><b>${c[1]}</b><span>${c[2]}</span></div><span class="mod-tag">Em breve</span></div>`).join('');
 }
 
+/* ── v4.9: DESCONTOS ── */
+function ehDono(){return !!S.user&&(S.user.name==='Proprietário'||PERMS[S.user.name]==='suporte');}
+function ehGestao(){return !!S.user&&(S.user.name==='Proprietário'||S.user.name==='Gerente'||PERMS[S.user.name]==='suporte');}
+function descLimite(){return Math.max(0,Math.min(100,+(S.descConfig&&S.descConfig.limitePct)||0));}
+function pctFmt(v){return v.toFixed(1).replace('.',',').replace(',0','');}
+function custoDe(id){const cd=S.cardapio.find(x=>x.id===id);return cd?(+cd.custo||0):0;}
+function pidx(x){return x.pessoaIdx===undefined?null:x.pessoaIdx;}
+function descTag(it){
+  if(!modOn('descontos'))return '';
+  if(it.desc)return ` <span class="desc-tag">🏷 −${pctFmt((it.desc.orig-it.preco)/it.desc.orig*100)}%</span>`;
+  const pend=(S.descPedidos||[]).some(p=>p.status==='pendente'&&p.mesaId===mesaAtual&&p.itemId===it.id&&p.pessoaIdx===pidx(it));
+  return pend?' <span class="desc-tag pend">⏳ pedido de desconto</span>':'';
+}
+function descPreco(it){return it.desc?`<s style="color:var(--mute);font-size:.72rem">${fmt(it.desc.orig*it.qty)}</s> ${fmt(it.preco*it.qty)}`:fmt(it.preco*it.qty);}
+function descBtn(i){return modOn('descontos')?`<button class="btn-desc" onclick="abrirDesc(${i})" title="Preço especial">🏷</button>`:'';}
+let descCtx=null;
+function abrirDesc(i){
+  const c=S.comandas[mesaAtual],it=c&&c.itens[i];if(!it)return;
+  const g=id=>document.getElementById(id);
+  descCtx={i,orig:it.desc?it.desc.orig:it.preco,custo:custoDe(it.id)};
+  g('md-item').textContent=`${it.qty}x ${it.nome}`;g('md-orig').textContent=fmt(descCtx.orig);
+  g('md-novo').value=it.desc?it.preco:'';g('md-motivo').value=it.desc?it.desc.motivo:'';g('md-obs').value=it.desc&&it.desc.obs?it.desc.obs:'';
+  g('md-rem').style.display=it.desc&&ehGestao()?'':'none';
+  const n=S.user.name;
+  g('md-regra').textContent=ehDono()?'Você pode definir qualquer preço.':(n==='Gerente'?`Seu limite: ${pctFmt(descLimite())}% por item. Acima disso, o pedido vai para o proprietário.`:'O pedido vai para o proprietário ou o gerente aprovar.');
+  descPreview();openModal('modal-desc');
+}
+function descLer(){
+  const novo=parseFloat(String(document.getElementById('md-novo').value).replace(',','.'));
+  if(!descCtx||isNaN(novo))return null;
+  const orig=descCtx.orig,valor=orig-novo;
+  return {novo,orig,valor,pct:orig>0?valor/orig*100:0,abaixoCusto:novo<descCtx.custo};
+}
+function descPode(pct,novo,custo){
+  if(ehDono())return true;
+  if(S.user.name==='Gerente')return pct<=descLimite()+1e-9&&novo>=custo;
+  return false;
+}
+function descPreview(){
+  const g=id=>document.getElementById(id),d=descLer(),box=g('md-info'),btn=g('md-btn');
+  const c=S.comandas[mesaAtual],it=c&&c.itens[descCtx?descCtx.i:-1],qty=it?it.qty:1;
+  if(!d){box.innerHTML='Informe o novo preço.';btn.textContent='Aplicar';return;}
+  if(d.valor<=0){box.innerHTML='<span class="desc-warn">O novo preço precisa ser menor que o da tabela.</span>';btn.textContent='Aplicar';return;}
+  const pode=descPode(d.pct,d.novo,descCtx.custo);
+  box.innerHTML=`<div class="dr"><span>Desconto: <b>${fmt(d.valor)}</b> por unidade (<b>${pctFmt(d.pct)}%</b>)</span></div><div class="dr">Na linha: <b>−${fmt(d.valor*qty)}</b></div>`+(d.abaixoCusto?`<div class="desc-warn">⚠ Abaixo do custo (${fmt(descCtx.custo)}). Venda com prejuízo.</div>`:'')+(!pode&&S.user.name==='Gerente'?'<div class="desc-warn">Passa do seu limite: será enviado ao proprietário.</div>':'');
+  btn.textContent=pode?'Aplicar preço':'Enviar pedido';
+}
+function aplicarDescLinha(it,orig,novo,motivo,obs,por,aprov,mesaNum){
+  it.preco=novo;it.desc={orig,por,motivo,obs:obs||'',aprov,ts:Date.now()};
+  audit('Desconto',`${it.qty}x ${it.nome} · Mesa ${mesaNum} · ${fmt(orig)} → ${fmt(novo)} (−${pctFmt((orig-novo)/orig*100)}%) · ${motivo}${aprov!==por?' · pedido de '+por+', aprovado por '+aprov:''}`);
+}
+function confirmarDesc(){
+  const d=descLer(),motivo=document.getElementById('md-motivo').value,obs=document.getElementById('md-obs').value.trim();
+  if(!d||d.valor<=0){toast('Informe um preço menor que o da tabela.','error');return;}
+  if(!motivo){toast('Escolha o motivo do desconto.','error');return;}
+  const c=S.comandas[mesaAtual],it=c&&c.itens[descCtx.i];if(!it)return;
+  const m=S.mesas.find(x=>x.id===mesaAtual),mesaNum=m?m.num:mesaAtual,por=operador();
+  if(descPode(d.pct,d.novo,descCtx.custo)){
+    aplicarDescLinha(it,d.orig,d.novo,motivo,obs,por,por,mesaNum);
+    closeModal('modal-desc');renderComandaItens();calcTotal();descBadge();toast('Preço especial aplicado');
+  } else {
+    S.descPedidos=(S.descPedidos||[]).filter(p=>!(p.status==='pendente'&&p.mesaId===mesaAtual&&p.itemId===it.id&&p.pessoaIdx===pidx(it)&&p.por===por));
+    S.descPedidos.push({id:'dp'+Date.now().toString(36)+Math.floor(Math.random()*1000),ts:Date.now(),mesaId:mesaAtual,mesaNum,itemId:it.id,pessoaIdx:pidx(it),nome:it.nome,qty:it.qty,orig:d.orig,novo:d.novo,motivo,obs,por,status:'pendente'});
+    audit('Desconto — pedido',`${it.qty}x ${it.nome} · Mesa ${mesaNum} · ${fmt(d.orig)} → ${fmt(d.novo)} (−${pctFmt(d.pct)}%) · ${motivo}`);
+    closeModal('modal-desc');renderComandaItens();descBadge();toast('Pedido enviado para aprovação');
+  }
+}
+function removerDesc(){
+  const c=S.comandas[mesaAtual],it=c&&descCtx?c.itens[descCtx.i]:null;if(!it||!it.desc)return;
+  const m=S.mesas.find(x=>x.id===mesaAtual);
+  audit('Desconto — removido',`${it.nome} · Mesa ${m?m.num:mesaAtual} · voltou para ${fmt(it.desc.orig)}`);
+  it.preco=it.desc.orig;delete it.desc;closeModal('modal-desc');renderComandaItens();calcTotal();toast('Desconto removido');
+}
+function podeAprovar(p){
+  if(ehDono())return true;
+  if(S.user&&S.user.name==='Gerente')return p.por!==operador()&&((p.orig-p.novo)/p.orig*100)<=descLimite()+1e-9&&p.novo>=custoDe(p.itemId);
+  return false;
+}
+function resolverPedido(id,ok){
+  const p=(S.descPedidos||[]).find(x=>x.id===id);if(!p||p.status!=='pendente')return;
+  if(ok){
+    if(!podeAprovar(p)){toast('Acima do seu limite: só o proprietário aprova.','error');return;}
+    const c=S.comandas[p.mesaId],it=c&&c.itens.find(x=>x.id===p.itemId&&pidx(x)===p.pessoaIdx&&!x.desc);
+    if(!it){p.status='expirado';p.resPor=operador();p.resTs=Date.now();toast('A comanda já foi fechada ou o item mudou.','error');renderDescontos();descBadge();return;}
+    aplicarDescLinha(it,p.orig,p.novo,p.motivo,p.obs,p.por,operador(),p.mesaNum);
+    p.status='aprovado';
+  } else {
+    p.status='negado';
+    audit('Desconto — negado',`${p.nome} · Mesa ${p.mesaNum} · pedido de ${p.por}`);
+  }
+  p.resPor=operador();p.resTs=Date.now();
+  renderDescontos();descBadge();refreshAll();toast(ok?'Desconto aprovado':'Pedido negado');
+}
+function setLimiteDesc(v){
+  if(!ehDono())return;
+  const n=Math.max(0,Math.min(100,parseFloat(String(v).replace(',','.'))||0));
+  S.descConfig={limitePct:n};
+  audit('Desconto — limite',`Limite do gerente: ${pctFmt(n)}% por item`);
+  renderDescontos();toast('Limite atualizado');
+}
+function descBadge(){
+  const nb=document.getElementById('nav-desc-n');if(!nb)return;
+  const n=(S.descPedidos||[]).filter(p=>p.status==='pendente').length;
+  nb.style.display=n&&ehGestao()?'inline':'none';nb.textContent=n;
+}
+function descEventos(){
+  const ev=[];
+  S.historico.forEach(h=>(h.detalhe||[]).forEach(d=>{if(d.desc)ev.push({ts:d.desc.ts||h.ts,mesa:h.mesa,nome:d.nome,qty:d.qty,orig:d.desc.orig,final:d.preco,por:d.desc.por,aprov:d.desc.aprov,motivo:d.desc.motivo,aberta:false});}));
+  Object.keys(S.comandas).forEach(mid=>{const c=S.comandas[mid];if(!c||!c.itens)return;const m=S.mesas.find(x=>x.id===mid);c.itens.forEach(it=>{if(it.desc)ev.push({ts:it.desc.ts,mesa:'Mesa '+(m?m.num:''),nome:it.nome,qty:it.qty,orig:it.desc.orig,final:it.preco,por:it.desc.por,aprov:it.desc.aprov,motivo:it.desc.motivo,aberta:true});});});
+  return ev.sort((a,b)=>b.ts-a.ts);
+}
+function resumoDesc(desde){
+  const ev=descEventos().filter(e=>e.ts>=desde),valor=ev.reduce((s,e)=>s+(e.orig-e.final)*e.qty,0);
+  const vendas=S.historico.filter(h=>h.ts>=desde).reduce((s,h)=>s+(h.total-(h.gorjeta||0)),0);
+  const base=vendas+ev.filter(e=>!e.aberta).reduce((s,e)=>s+(e.orig-e.final)*e.qty,0);
+  return {ev,valor,n:ev.length,pct:base>0?ev.filter(e=>!e.aberta).reduce((s,e)=>s+(e.orig-e.final)*e.qty,0)/base*100:0};
+}
+function inicioDia(){const d=new Date();d.setHours(0,0,0,0);return d.getTime();}
+function inicioMes(){const d=new Date();d.setDate(1);d.setHours(0,0,0,0);return d.getTime();}
+function descDashboard(){
+  const card=document.getElementById('d-desc-card');if(!card)return;
+  const ver=ehGestao()&&modOn('descontos');card.style.display=ver?'':'none';if(!ver)return;
+  const r=resumoDesc(inicioDia());
+  document.getElementById('d-desc-v').textContent=fmt(r.valor);
+  document.getElementById('d-desc-s').innerHTML=`${r.n} ${r.n===1?'item':'itens'} com desconto${r.pct?` · ${pctFmt(r.pct)}% das vendas`:''}`+(((S.descPedidos||[]).filter(p=>p.status==='pendente').length)?`<br><span class="desc-tag pend">⏳ ${(S.descPedidos||[]).filter(p=>p.status==='pendente').length} pedido(s) aguardando</span>`:'');
+}
+function tabelaAgg(ev,chave){
+  const m={};ev.forEach(e=>{const k=e[chave]||'—';m[k]=m[k]||{n:0,v:0};m[k].n++;m[k].v+=(e.orig-e.final)*e.qty;});
+  const rows=Object.entries(m).sort((a,b)=>b[1].v-a[1].v);
+  return rows.length?`<table><tbody>${rows.map(([k,x])=>`<tr><td>${k}</td><td style="text-align:center">${x.n}x</td><td class="tright"><strong>${fmt(x.v)}</strong></td></tr>`).join('')}</tbody></table>`:'<div style="color:var(--mute);font-size:.82rem;padding:6px 0">Nenhum desconto.</div>';
+}
+function renderDescontos(){
+  const el=id=>document.getElementById(id);if(!el('desc-config'))return;
+  descBadge();
+  el('desc-config').innerHTML=ehDono()?`<div class="form-row" style="align-items:flex-end"><div class="form-group" style="max-width:220px"><label>Limite do gerente (% por item)</label><input type="number" min="0" max="100" step="1" value="${descLimite()}" onchange="setLimiteDesc(this.value)"></div></div><div style="font-size:.78rem;color:var(--mute)">Até esse percentual o gerente aplica sozinho. Acima disso, ou abaixo do custo, o pedido vem para você aprovar. Garçom sempre pede.</div>`:`<div style="font-size:.84rem">Limite do gerente: <strong>${pctFmt(descLimite())}%</strong> por item. Só o proprietário altera.</div>`;
+  const pend=(S.descPedidos||[]).filter(p=>p.status==='pendente');
+  el('desc-pend').innerHTML=pend.length?pend.map(p=>{const pct=(p.orig-p.novo)/p.orig*100,pode=podeAprovar(p);return `<div class="desc-box"><div class="dr"><b>${p.qty}x ${p.nome}</b><span>· Mesa ${p.mesaNum}</span></div><div class="dr">${fmt(p.orig)} → <b>${fmt(p.novo)}</b> (−${pctFmt(pct)}%) · ${p.motivo}${p.obs?' · '+p.obs:''}</div><div class="dr" style="color:var(--mute)">Pedido de ${p.por}${p.novo<custoDe(p.itemId)?' <span class="desc-warn">· abaixo do custo</span>':''}</div><div class="dr" style="margin-top:6px"><button class="btn btn-primary btn-sm" onclick="resolverPedido('${p.id}',true)"${pode?'':' disabled title="Acima do seu limite"'}>Aprovar</button><button class="btn btn-ghost btn-sm" onclick="resolverPedido('${p.id}',false)">Negar</button>${pode?'':'<span style="font-size:.74rem;color:var(--mute)">só o proprietário aprova</span>'}</div></div>`;}).join(''):'<div style="color:var(--mute);font-size:.84rem;padding:6px 0">Nenhum pedido aguardando.</div>';
+  const blk=(r)=>`<div style="font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:800;color:var(--ink)">${fmt(r.valor)}</div><div style="font-size:.8rem;color:var(--mute)">${r.n} ${r.n===1?'item':'itens'} com desconto${r.pct?` · ${pctFmt(r.pct)}% das vendas fechadas`:''}</div>`;
+  const rd=resumoDesc(inicioDia()),rm=resumoDesc(inicioMes());
+  el('desc-hoje').innerHTML=blk(rd);el('desc-mes').innerHTML=blk(rm);
+  el('desc-pessoa').innerHTML=tabelaAgg(rm.ev,'por');el('desc-motivo').innerHTML=tabelaAgg(rm.ev,'motivo');
+  const ult=descEventos().slice(0,20);
+  el('desc-ultimos').innerHTML=ult.length?ult.map(e=>`<tr><td style="font-size:.78rem">${new Date(e.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</td><td>${e.mesa}${e.aberta?' <span class="pill open">aberta</span>':''}</td><td>${e.qty}x ${e.nome}</td><td>${fmt(e.orig)} → ${fmt(e.final)}</td><td><strong>${fmt((e.orig-e.final)*e.qty)}</strong></td><td>${e.por}${e.aprov&&e.aprov!==e.por?`<br><span style="font-size:.72rem;color:var(--mute)">aprovado: ${e.aprov}</span>`:''}</td><td style="font-size:.8rem">${e.motivo}</td></tr>`).join(''):'<tr><td colspan="7" style="color:var(--mute);padding:10px 0">Nenhum desconto registrado ainda.</td></tr>';
+}
+
 /* ── v4.4: ESTADO COMPARTILHADO ENTRE ABAS ─────────────── */
 const ESTADO_KEY='lb-estado-v44';
 let ultimoSerial='',clockTimer=null;
-function estadoVazio(){return {mesas:[],comandas:{},cardapio:[],estoque:[],pessoal:[],historico:[],transacoes:[],caixa:{aberto:false,saldo:0,movs:[]},clientes:[],auditoria:[],alertas:[]};}
+function estadoVazio(){return {mesas:[],comandas:{},cardapio:[],estoque:[],pessoal:[],historico:[],transacoes:[],caixa:{aberto:false,saldo:0,movs:[]},clientes:[],auditoria:[],alertas:[],descPedidos:[]};}
 function serializarEstado(){const o={};Object.keys(S).forEach(k=>{if(k!=='user'&&k!=='filter')o[k]=S[k];});return JSON.stringify(o);}
-function aplicarEstado(o){Object.keys(o).forEach(k=>{S[k]=o[k];});if(!S.alertas)S.alertas=[];migrarPessoal();if(!S.modulos)S.modulos={alertas:true,caderneta:true,relatorios:true,historico:true};}
+function aplicarEstado(o){Object.keys(o).forEach(k=>{S[k]=o[k];});if(!S.alertas)S.alertas=[];migrarPessoal();if(!S.modulos)S.modulos={alertas:true,caderneta:true,relatorios:true,historico:true,descontos:true};if(!S.descConfig)S.descConfig={limitePct:5};if(!S.descPedidos)S.descPedidos=[];}
 function persistir(){
   if(!S.mesas.length)return;
   const x=serializarEstado();if(x===ultimoSerial)return;
@@ -1520,6 +1719,8 @@ function refreshAll(){
   if(id==='caderneta')renderCaderneta();
   if(id==='auditoria')renderAuditoria();
   if(id==='modulos')renderModulos();
+  if(id==='descontos')renderDescontos();
+  descBadge();
   const mc=document.getElementById('modal-comanda');
   if(mc&&mc.classList.contains('show')&&mesaAtual){
     if(!S.comandas[mesaAtual]){closeModal('modal-comanda');mesaAtual=null;}
@@ -1583,7 +1784,7 @@ function seedData(){
 }
 
 // NAV
-const PTITLES={dashboard:'Dashboard',mesas:'Mesas & Comandas',cozinha:'Cozinha — Pedidos',caixa:'Fluxo de Caixa',cardapio:'Cardápio',estoque:'Estoque','mesas-cad':'Cadastro de Mesas',pessoal:'Pessoal',relatorios:'Relatórios',historico:'Histórico',caderneta:'Caderneta',auditoria:'Auditoria',alertas:'Alertas',modulos:'Módulos ativos'};
+const PTITLES={dashboard:'Dashboard',mesas:'Mesas & Comandas',cozinha:'Cozinha — Pedidos',caixa:'Fluxo de Caixa',cardapio:'Cardápio',estoque:'Estoque','mesas-cad':'Cadastro de Mesas',pessoal:'Pessoal',relatorios:'Relatórios',historico:'Histórico',caderneta:'Caderneta',auditoria:'Auditoria',alertas:'Alertas',modulos:'Módulos ativos',descontos:'Descontos'};
 function goto(page,el){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('active');
@@ -1598,6 +1799,7 @@ function goto(page,el){
   if(page==='alertas')renderAlertas();
   if(page==='auditoria')renderAuditoria();
   if(page==='modulos')renderModulos();
+  if(page==='descontos')renderDescontos();
 }
 function bnActive(el){document.querySelectorAll('.bn-item').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
 function openDrawer(){document.getElementById('mob-drawer').classList.add('show');}
@@ -1615,6 +1817,7 @@ function updateDashboard(){
   document.getElementById('d-fat').textContent=fmt(v);document.getElementById('d-fat-sub').textContent=S.historico.length+' comandas fechadas';
   document.getElementById('d-mesas').textContent=ab;document.getElementById('d-mesas-sub').textContent='de '+S.mesas.length+' mesas';
   document.getElementById('d-ticket').textContent=fmt(tk);document.getElementById('d-alertas').textContent=al;
+  descDashboard();
   const chart=document.getElementById('chart-hora');chart.innerHTML='';
   const hrs=[0,0,0,0,0,0,80,150,320,410,380,520,610,480,0,0,0,0,300,420,580,690,740,520];
   const mx=Math.max(...hrs)||1,hr=new Date().getHours();
@@ -1719,7 +1922,7 @@ function lancarItem(c,item,qty,pi,alerta){
     if(pi!==null)novo.pessoaIdx=pi;
     c.itens.push(novo);entrada.alertaId=alerta.id;
   } else {
-    const ex=c.itens.find(x=>x.id===item.id&&!x.alertaId&&(pi===null||x.pessoaIdx===pi));
+    const ex=c.itens.find(x=>x.id===item.id&&!x.alertaId&&!x.desc&&(pi===null||x.pessoaIdx===pi));
     if(ex)ex.qty+=qty;
     else{const novo={id:item.id,nome:item.nome,preco:item.preco,qty,ready:false};if(pi!==null)novo.pessoaIdx=pi;c.itens.push(novo);}
   }
@@ -1780,7 +1983,7 @@ function alertaTag(it,i){
 function renderComandaItens(){
   const c=S.comandas[mesaAtual],el=document.getElementById('comanda-itens');
   if(!c||!c.itens.length){el.innerHTML='<div style="padding:11px 0;color:var(--mute);font-size:.83rem">Nenhum item lançado.</div>';return;}
-  const linha=(it,i)=>`<div class="comanda-item"><div class="cn">${it.nome}${it.ready?` <span style="color:var(--ok);font-size:.68rem">✓ Pronto</span>`:''}${alertaTag(it,i)}</div><div class="cq"><button onclick="changeQty(${i},-1)" style="background:none;border:none;color:var(--mute);cursor:pointer;font-size:1.1rem;padding:0 3px">−</button><span style="color:var(--ink)">${it.qty}</span><button onclick="changeQty(${i},+1)" style="background:none;border:none;color:var(--mute);cursor:pointer;font-size:1.1rem;padding:0 3px">+</button></div><div class="cp">${fmt(it.preco*it.qty)}</div><button onclick="removeItem(${i})" style="background:none;border:none;color:var(--red);cursor:pointer;opacity:.6;font-size:.79rem">✕</button></div>`;
+  const linha=(it,i)=>`<div class="comanda-item"><div class="cn">${it.nome}${it.ready?` <span style="color:var(--ok);font-size:.68rem">✓ Pronto</span>`:''}${alertaTag(it,i)}${descTag(it)}</div><div class="cq"><button onclick="changeQty(${i},-1)" style="background:none;border:none;color:var(--mute);cursor:pointer;font-size:1.1rem;padding:0 3px">−</button><span style="color:var(--ink)">${it.qty}</span><button onclick="changeQty(${i},+1)" style="background:none;border:none;color:var(--mute);cursor:pointer;font-size:1.1rem;padding:0 3px">+</button></div><div class="cp">${descPreco(it)}</div>${descBtn(i)}<button onclick="removeItem(${i})" style="background:none;border:none;color:var(--red);cursor:pointer;opacity:.6;font-size:.79rem">✕</button></div>`;
   if(c.individual){
     el.innerHTML=c.pessoaNomes.map((nome,pi)=>{
       const itensPessoa=c.itens.filter(it=>it.pessoaIdx===pi);
@@ -2012,7 +2215,7 @@ function fecharComanda(){
     const mov={hora,tipo:'entrada',desc:`Fechamento Mesa ${m.num}`,cat:'Venda',valor:recebidoAgora,ts:Date.now()};
     S.transacoes.unshift(mov);S.caixa.movs.unshift(mov);
   }
-  S.historico.unshift({hora,mesa:`Mesa ${m.num}`,itens:c.itens.reduce((s,it)=>s+it.qty,0),detalhe:c.itens.map(it=>({nome:it.nome,preco:it.preco,qty:it.qty})),pgto:pgtoLabel,gorjeta:g,total:tot,ts:Date.now()});
+  S.historico.unshift({hora,mesa:`Mesa ${m.num}`,itens:c.itens.reduce((s,it)=>s+it.qty,0),detalhe:c.itens.map(it=>({nome:it.nome,preco:it.preco,qty:it.qty,desc:it.desc||null})),pgto:pgtoLabel,gorjeta:g,total:tot,ts:Date.now()});
   m.status='livre';delete S.comandas[mesaAtual];mesaAtual=null;
   cadClienteSingle=null;cadClientesSplit={};
   closeModal('modal-comanda');
