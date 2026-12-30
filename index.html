@@ -108,6 +108,17 @@ body{
 }
 .login-logo p{font-size:.72rem;color:var(--mute);margin-top:3px}
 .login-orn{display:none} /* remove ornamento Art Déco */
+/* ── v4.8: LOGIN POR USUÁRIO, BOAS-VINDAS E EDIÇÃO DE PESSOAL ── */
+.login-link{background:none;border:0;color:var(--pri);font-size:.72rem;cursor:pointer;text-decoration:underline;display:block;margin:14px auto 0;font-family:'Inter',sans-serif}
+#login-teste-lista{display:none;margin-top:8px;font-size:.72rem;color:var(--mute)}
+#login-teste-lista button{display:flex;justify-content:space-between;gap:8px;width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 10px;margin-top:5px;color:var(--ink);font-size:.74rem;cursor:pointer;font-family:'Inter',sans-serif;text-align:left}
+#login-teste-lista button span{color:var(--mute)}
+.welcome{padding:16px 20px;margin-bottom:14px}
+.welcome .w-name{font-family:'Outfit',sans-serif;font-size:1.4rem;font-weight:800;color:var(--ink);line-height:1.2}
+.welcome .w-cargo{font-size:.95rem;color:var(--mute);font-weight:600;margin-top:4px}
+.row-click{cursor:pointer}
+.row-click:hover td{background:var(--surface2)}
+.edit-ic{color:var(--mute);font-size:.8rem;margin-left:4px}
 /* ── v4.6: MÓDULOS ATIVOS ── */
 .mod-off{display:none!important}
 .mod-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -714,37 +725,19 @@ button{cursor:pointer;transition:all .15s}
 <div id="login-screen">
   <div class="login-card">
     <div class="login-logo">
-      <span class="li" onclick="logoClick()" style="cursor:default;user-select:none;-webkit-tap-highlight-color:transparent"><svg class="bd-logo" viewBox="-1.5 0 100 100" width="68" height="68" role="img" aria-label="BarDesk"><path class="bd-b1" d="M22 8H50A19 19 0 0 1 50 46H22Z"/><path class="bd-b2" d="M22 50H54A21 21 0 0 1 54 92H22Z"/><circle class="bd-dot" cx="46" cy="48" r="6"/></svg></span>
+      <span class="li" style="user-select:none"><svg class="bd-logo" viewBox="-1.5 0 100 100" width="68" height="68" role="img" aria-label="BarDesk"><path class="bd-b1" d="M22 8H50A19 19 0 0 1 50 46H22Z"/><path class="bd-b2" d="M22 50H54A21 21 0 0 1 54 92H22Z"/><circle class="bd-dot" cx="46" cy="48" r="6"/></svg></span>
       <h1>BarDesk</h1>
-      <p>Sistema de gestão para bares · v4.7</p>
+      <p>Sistema de gestão para bares · v4.8</p>
     </div>
-    <div id="login-suporte" style="display:none;margin-bottom:12px;animation:fadeUp .2s ease">
-      <input class="login-input" id="sup-user" placeholder="Usuário" style="margin-bottom:8px" onkeydown="if(event.key==='Enter')document.getElementById('sup-pwd').focus()">
-      <input class="login-input" type="password" id="sup-pwd" placeholder="Senha" onkeydown="if(event.key==='Enter')doLoginSuporte()">
-      <button class="btn-login" onclick="doLoginSuporte()" style="margin-top:8px">Entrar</button>
-      <div class="login-error" id="sup-err"></div>
-    </div>
-    <div id="step-profile">
-      <div class="login-step-title">Selecione seu perfil</div>
-      <div class="profile-grid">
-        <div class="profile-card" onclick="selectProfile('Proprietário','👑')"><span class="pi">👑</span><span class="pn">Proprietário</span></div>
-        <div class="profile-card" onclick="selectProfile('Gerente','🎯')"><span class="pi">🎯</span><span class="pn">Gerente</span></div>
-        <div class="profile-card" onclick="selectProfile('Garçom','🍽')"><span class="pi">🍽</span><span class="pn">Garçom</span></div>
-        <div class="profile-card" onclick="selectProfile('Cozinha','👨‍🍳')"><span class="pi">👨‍🍳</span><span class="pn">Cozinha</span></div>
-      </div>
-    </div>
-    <div id="step-pass" style="display:none">
-      <button class="login-back" onclick="backToProfiles()">← Voltar</button>
-      <div class="login-sel-profile" id="sel-profile-display"></div>
-      <input class="login-input" type="password" id="login-pwd" placeholder="Digite a senha" onkeydown="if(event.key==='Enter')doLogin()">
-      <button class="btn-login" onclick="doLogin()">Entrar</button>
+    <form id="login-form" onsubmit="doLogin();return false" autocomplete="off">
+      <div class="login-step-title">Entrar</div>
+      <input class="login-input" id="login-user" placeholder="Usuário" autocapitalize="none" autocorrect="off" spellcheck="false" style="margin-bottom:8px">
+      <input class="login-input" type="password" id="login-pwd" placeholder="Senha">
+      <button class="btn-login" type="submit" style="margin-top:8px">Entrar</button>
       <div class="login-error" id="login-err"></div>
-    </div>
-    <div id="step-garcom" style="display:none">
-      <button class="login-back" onclick="backToProfiles()">← Voltar</button>
-      <div class="login-step-title">Quem é você?</div>
-      <div id="garcom-lista" class="profile-grid"></div>
-    </div>
+    </form>
+    <button type="button" class="login-link" onclick="toggleTeste()">Usuários de teste</button>
+    <div id="login-teste-lista"></div>
     <div class="login-hint">Demo · Latinos Bar · Brasília-DF</div>
   </div>
 </div>
@@ -755,7 +748,7 @@ button{cursor:pointer;transition:all .15s}
     <div class="logo">
       <span class="li"><svg class="bd-logo" viewBox="-1.5 0 100 100" width="40" height="40" role="img" aria-label="BarDesk"><path class="bd-b1" d="M22 8H50A19 19 0 0 1 50 46H22Z"/><path class="bd-b2" d="M22 50H54A21 21 0 0 1 54 92H22Z"/><circle class="bd-dot" cx="46" cy="48" r="6"/></svg></span>
       <h1>BarDesk</h1>
-      <span class="ls">Latinos Bar · v4.7</span>
+      <span class="ls">Latinos Bar · v4.8</span>
       <span class="lp" id="sb-profile">—</span>
     </div>
     <nav>
@@ -804,6 +797,7 @@ button{cursor:pointer;transition:all .15s}
 
       <!-- DASHBOARD -->
       <div id="page-dashboard" class="page active">
+        <div class="card welcome"><div class="w-name" id="w-name">Bem-vindo</div><div class="w-cargo" id="w-cargo"></div></div>
         <div class="g4">
           <div class="stat-card"><div class="lbl">Faturamento Hoje</div><div class="val gold" id="d-fat">R$ 0,00</div><div class="sub up" id="d-fat-sub">0 comandas</div></div>
           <div class="stat-card"><div class="lbl">Mesas Ocupadas</div><div class="val" id="d-mesas">0</div><div class="sub" id="d-mesas-sub">de 0 mesas</div></div>
@@ -964,9 +958,13 @@ button{cursor:pointer;transition:all .15s}
               <div class="form-group"><label>Telefone</label><input type="text" id="func-tel" placeholder="(00) 00000-0000"></div>
               <div class="form-group"><label>Salário (R$)</label><input type="number" id="func-salario" placeholder="0,00" min="0"></div>
             </div>
+            <div class="form-row">
+              <div class="form-group"><label>Usuário (login)</label><input type="text" id="func-usuario" placeholder="ex.: carlos" autocapitalize="none" autocomplete="off"></div>
+              <div class="form-group"><label>Senha</label><input type="text" id="func-senha" placeholder="vazio = sem acesso" autocomplete="off"></div>
+            </div>
             <button class="btn btn-primary" onclick="addFuncionario()">Cadastrar</button>
           </div>
-          <div class="card"><h3>◐ Equipe Latinos Bar</h3><table><thead><tr><th>Nome</th><th>Função</th><th>Turno</th><th>Status</th></tr></thead><tbody id="pessoal-table"></tbody></table></div>
+          <div class="card"><h3>◐ Equipe Latinos Bar</h3><table><thead><tr><th>Nome</th><th>Função</th><th>Turno</th><th>Acesso</th></tr></thead><tbody id="pessoal-table"></tbody></table></div>
         </div>
       </div>
 
@@ -1146,6 +1144,35 @@ button{cursor:pointer;transition:all .15s}
   </div>
 </div>
 
+<!-- MODAL EDITAR FUNCIONÁRIO -->
+<div class="modal-overlay" id="modal-func">
+  <div class="modal">
+    <div class="modal-header"><h3>◐ Editar funcionário</h3><button class="modal-close" onclick="closeModal('modal-func')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label>Nome completo</label><input type="text" id="mf-nome"></div></div>
+      <div class="form-row">
+        <div class="form-group"><label>Função</label><select id="mf-cargo"><option>Proprietário</option><option>Gerente</option><option>Cozinheiro</option><option>Auxiliar de Cozinha</option><option>Garçom</option><option>Caixa</option><option>Bartender</option><option>Porteiro</option></select></div>
+        <div class="form-group"><label>Turno</label><select id="mf-turno"><option>Diurno</option><option>Noturno</option><option>Integral</option><option>Folga</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Telefone</label><input type="text" id="mf-tel"></div>
+        <div class="form-group"><label>Salário (R$)</label><input type="number" id="mf-salario" min="0"></div>
+      </div>
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:10px 0 6px">Acesso ao sistema</div>
+      <div class="form-row">
+        <div class="form-group"><label>Usuário (login)</label><input type="text" id="mf-usuario" autocapitalize="none" autocomplete="off"></div>
+        <div class="form-group"><label>Nova senha</label><input type="text" id="mf-senha" placeholder="vazio = manter a atual" autocomplete="off"></div>
+      </div>
+      <label style="cursor:pointer;display:flex;align-items:center;gap:6px;font-size:.82rem;margin-top:4px"><input type="checkbox" id="mf-sem">Remover o acesso (sem senha, não consegue entrar)</label>
+      <div id="mf-info" style="font-size:.75rem;color:var(--mute);margin-top:8px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-func')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarFunc()">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL ABRIR MESA -->
 <div class="modal-overlay" id="modal-mesa">
   <div class="modal">
@@ -1305,69 +1332,62 @@ let mesaAtual=null;
 let cadClienteSingle=null,cadClientesSplit={},cadSelectingForIdx=null,cadDetalheAtual=null;
 let divManual=new Set();
 const PERMS={'Proprietário':'all','Gerente':'all','Garçom':['mesas','cozinha','dashboard'],'Cozinha':['cozinha'],'Thiago':'suporte'};
-const PWDS={'Proprietário':'1234','Gerente':'2345','Garçom':'3456','Cozinha':'4567'};
 const SUP={u:'33fa79dd9719d08153c70d80ab95e64ff33ed91f10899ea7274e66446ba07bd5',p:'78b785d589b81e5d89ecc7da230347e74c65adc2ceb8b0a7fb02bd83a6926d37'};
-let logoClicks=0,logoTimer=null;
-function logoClick(){logoClicks++;clearTimeout(logoTimer);logoTimer=setTimeout(()=>logoClicks=0,700);if(logoClicks>=3){document.getElementById('login-suporte').style.display='block';document.getElementById('step-profile').style.display='none';document.getElementById('step-pass').style.display='none';document.getElementById('sup-user').focus();logoClicks=0;}}
-function doLoginSuporte(){
-  const u=document.getElementById('sup-user').value.trim(),p=document.getElementById('sup-pwd').value;
-  if(sha256('bd|'+u.toLowerCase())!==SUP.u||sha256('bd|'+p)!==SUP.p){document.getElementById('sup-err').textContent='Credenciais inválidas.';document.getElementById('sup-pwd').value='';return;}
-  iniciarEstado();
-  concluirLogin({name:'Thiago',icon:'🛠',role:'suporte'},'Acesso via conta de suporte','auditoria');
+const EMO_CARGO={'Proprietário':'👑','Gerente':'🎯','Garçom':'🍽️','Bartender':'🍸','Cozinheiro':'🧑‍🍳','Auxiliar de Cozinha':'🧑‍🍳','Caixa':'💰','Porteiro':'🚪','Desenvolvedor':'🛠️'};
+const PERFIL_CARGO={'Proprietário':'Proprietário','Gerente':'Gerente','Caixa':'Gerente','Cozinheiro':'Cozinha','Auxiliar de Cozinha':'Cozinha','Garçom':'Garçom','Bartender':'Garçom','Porteiro':'Garçom'};
+const SEED_USERS=[['Carlos Silva','carlos','1234','Proprietário'],['Ana Ferreira','ana','2345','Gerente'],['João Santos','joao','4567','Cozinheiro'],['Maria Oliveira','maria','4567','Auxiliar de Cozinha'],['Pedro Costa','pedro','3456','Garçom'],['Lucas Lima','lucas','3456','Garçom'],['Fernanda Ramos','fernanda','3456','Bartender']];
+function hashSenha(p){return sha256('bd|pw|'+p);}
+function usuarioEmUso(u,exceto){const k=String(u).toLowerCase();return S.pessoal.some(x=>x!==exceto&&x.usuario&&x.usuario.toLowerCase()===k);}
+function migrarPessoal(){
+  if(!Array.isArray(S.pessoal))return;
+  S.pessoal.forEach(p=>{
+    if(p.usuario)return;
+    const sd=SEED_USERS.find(x=>x[0]===p.nome);
+    if(sd){p.usuario=sd[1];p.senha=hashSenha(sd[2]);return;}
+    const base=String(p.nome||'user').split(' ')[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')||'user';
+    let u=base,n=2;while(usuarioEmUso(u,p))u=base+(n++);
+    p.usuario=u;p.senha=p.senha||'';
+  });
 }
-let selProfile=null;
-
-// LOGIN
-function selectProfile(n,ic){
-  selProfile={name:n,icon:ic};
-  document.getElementById('step-profile').style.display='none';
-  document.getElementById('step-pass').style.display='block';
-  document.getElementById('sel-profile-display').innerHTML=`<span class="pi">${ic}</span><div><div class="pn">${n}</div><div class="ps">Digite sua senha para continuar</div></div>`;
-  setTimeout(()=>document.getElementById('login-pwd').focus(),80);
+function toggleTeste(){
+  const el=document.getElementById('login-teste-lista');
+  if(el.style.display==='block'){el.style.display='none';return;}
+  el.innerHTML='<div>Senhas iniciais da demo (valem enquanto não forem alteradas em Pessoal):</div>'+SEED_USERS.map(s=>`<button type="button" onclick="preencherLogin('${s[1]}','${s[2]}')">${EMO_CARGO[s[3]]||''} ${s[1]} · ${s[3]}<span>${s[2]}</span></button>`).join('');
+  el.style.display='block';
 }
-function backToProfiles(){
-  selProfile=null;
-  document.getElementById('step-garcom').style.display='none';
-  document.getElementById('step-pass').style.display='none';
-  document.getElementById('step-profile').style.display='block';
-  document.getElementById('login-pwd').value='';
-  document.getElementById('login-err').textContent='';
-}
+function preencherLogin(u,p){document.getElementById('login-user').value=u;document.getElementById('login-pwd').value=p;}
 function doLogin(){
-  if(!selProfile)return;
-  const pwd=document.getElementById('login-pwd').value;
-  if(pwd!==PWDS[selProfile.name]){
-    document.getElementById('login-err').textContent='Senha incorreta. Tente novamente.';
-    document.getElementById('login-pwd').value='';
-    document.getElementById('login-pwd').focus();
+  const u=document.getElementById('login-user').value.trim().toLowerCase(),p=document.getElementById('login-pwd').value;
+  const err=document.getElementById('login-err');
+  if(!u||!p){err.textContent='Informe usuário e senha.';return;}
+  if(sha256('bd|'+u)===SUP.u&&sha256('bd|'+p)===SUP.p){
+    iniciarEstado();
+    concluirLogin({name:'Thiago',icon:EMO_CARGO['Desenvolvedor'],role:'suporte',nome:'Thiago',cargoTxt:'Desenvolvedor'},'Acesso via conta de suporte');
     return;
   }
   iniciarEstado();
-  if(selProfile.name==='Garçom'){mostrarEscolhaGarcom();return;}
-  concluirLogin(selProfile,`Perfil: ${selProfile.name}`);
+  const pe=S.pessoal.find(x=>x.usuario&&x.usuario.toLowerCase()===u);
+  if(!pe||!pe.senha||pe.senha!==hashSenha(p)){err.textContent='Usuário ou senha incorretos.';document.getElementById('login-pwd').value='';return;}
+  const perfil=PERFIL_CARGO[pe.cargo]||'Garçom';
+  concluirLogin({name:perfil,icon:EMO_CARGO[pe.cargo]||'👤',nome:pe.nome,cargoTxt:pe.cargo},`Usuário: ${pe.usuario} · ${pe.cargo}`);
 }
-let garconsLogin=[];
-function mostrarEscolhaGarcom(){
-  garconsLogin=S.pessoal.filter(p=>p.cargo==='Garçom'||p.cargo==='Bartender');
-  document.getElementById('step-pass').style.display='none';
-  document.getElementById('step-garcom').style.display='block';
-  document.getElementById('garcom-lista').innerHTML=garconsLogin.map((p,i)=>`<div class="profile-card" onclick="entrarGarcom(${i})"><span class="pi">🍽</span><span class="pn">${p.nome}</span></div>`).join('')||'<div class="txs">Nenhum garçom cadastrado.</div>';
-}
-function entrarGarcom(i){const p=garconsLogin[i];if(!p)return;concluirLogin({...selProfile,nome:p.nome},`Perfil: Garçom · ${p.nome}`);}
 function concluirLogin(user,detalhe,pagina){
   S.user=user;
   document.getElementById('login-screen').style.display='none';
-  document.getElementById('step-garcom').style.display='none';
+  document.getElementById('login-pwd').value='';document.getElementById('login-err').textContent='';
   document.getElementById('app').style.display='flex';
   applyPerms();iniciarRelogio();refreshAll();
   audit('Login',detalhe);
   if(pagina)goto(pagina,null);
   else if(user.name==='Cozinha')goto('cozinha',null);
   else if(user.name==='Garçom')goto('mesas',null);
+  else goto('dashboard',document.querySelector('#sidebar nav a[data-page=dashboard]'));
 }
 function applyPerms(){
   const u=S.user.name,p=PERMS[u],all=p==='all',isSup=p==='suporte';
-  document.getElementById('sb-profile').textContent=`${S.user.icon} ${u}${S.user.nome?' · '+S.user.nome:''}`;
+  document.getElementById('sb-profile').textContent=`${S.user.icon} ${S.user.nome||u}`;
+  document.getElementById('w-name').textContent=`Bem-vindo, ${S.user.nome||u}`;
+  document.getElementById('w-cargo').textContent=`${S.user.icon} ${S.user.cargoTxt||u}`;
   document.querySelectorAll('nav a[data-acc]').forEach(a=>{
     const acc=a.getAttribute('data-acc'),pg=a.getAttribute('data-page');
     if(isSup){a.style.display='';}
@@ -1389,20 +1409,13 @@ function applyPerms(){
 }
 function logout(){
   if(S.user)audit('Logout','Sessão encerrada');
-  S.user=null;selProfile=null;
+  S.user=null;
   document.getElementById('app').style.display='none';
   document.getElementById('login-screen').style.display='flex';
-  document.getElementById('step-pass').style.display='none';
-  document.getElementById('step-profile').style.display='block';
-  document.getElementById('login-suporte').style.display='none';
-  document.getElementById('step-garcom').style.display='none';
+  document.getElementById('login-user').value='';
   document.getElementById('login-pwd').value='';
   document.getElementById('login-err').textContent='';
-  document.getElementById('sup-user').value='';
-  document.getElementById('sup-pwd').value='';
-  document.getElementById('sup-err').textContent='';
 }
-
 
 /* ── v4.6: SHA-256 (login de suporte sem senha em texto) ── */
 function sha256(s){
@@ -1486,7 +1499,7 @@ const ESTADO_KEY='lb-estado-v44';
 let ultimoSerial='',clockTimer=null;
 function estadoVazio(){return {mesas:[],comandas:{},cardapio:[],estoque:[],pessoal:[],historico:[],transacoes:[],caixa:{aberto:false,saldo:0,movs:[]},clientes:[],auditoria:[],alertas:[]};}
 function serializarEstado(){const o={};Object.keys(S).forEach(k=>{if(k!=='user'&&k!=='filter')o[k]=S[k];});return JSON.stringify(o);}
-function aplicarEstado(o){Object.keys(o).forEach(k=>{S[k]=o[k];});if(!S.alertas)S.alertas=[];if(!S.modulos)S.modulos={alertas:true,caderneta:true,relatorios:true,historico:true};}
+function aplicarEstado(o){Object.keys(o).forEach(k=>{S[k]=o[k];});if(!S.alertas)S.alertas=[];migrarPessoal();if(!S.modulos)S.modulos={alertas:true,caderneta:true,relatorios:true,historico:true};}
 function persistir(){
   if(!S.mesas.length)return;
   const x=serializarEstado();if(x===ultimoSerial)return;
@@ -1552,7 +1565,7 @@ function seedData(){
   S.mesas.push({id:'m9',num:'VIP',cap:10,loc:'Privê',status:'livre'});
   [{nome:'Cerveja Heineken 600ml',preco:14,custo:6,cat:'Bebidas Alcoólicas'},{nome:'Cerveja Brahma Lata',preco:8,custo:3.5,cat:'Bebidas Alcoólicas'},{nome:'Caipirinha',preco:18,custo:5,cat:'Bebidas Alcoólicas'},{nome:'Água Mineral',preco:5,custo:1.5,cat:'Bebidas Não Alcoólicas'},{nome:'Refrigerante Lata',preco:7,custo:3,cat:'Bebidas Não Alcoólicas'},{nome:'Porção de Frango',preco:45,custo:18,cat:'Porções'},{nome:'Batata Frita Especial',preco:28,custo:8,cat:'Porções'},{nome:'Picanha na Brasa',preco:89,custo:40,cat:'Pratos Principais'},{nome:'Misto Quente',preco:16,custo:5,cat:'Lanches'},{nome:'Pudim de Leite',preco:14,custo:4,cat:'Sobremesas'}].forEach((it,i)=>S.cardapio.push({id:'p'+i,...it}));
   S.estoque=[{nome:'Cerveja Heineken',qtd:48,un:'un',min:12},{nome:'Cerveja Brahma',qtd:60,un:'un',min:24},{nome:'Cachaça 51',qtd:3,un:'L',min:2},{nome:'Água Mineral',qtd:4,un:'un',min:10},{nome:'Batata',qtd:8,un:'kg',min:5},{nome:'Frango',qtd:12,un:'kg',min:5},{nome:'Picanha',qtd:3,un:'kg',min:5},{nome:'Refrigerante',qtd:24,un:'un',min:12}];
-  S.pessoal=[{nome:'Carlos Silva',cargo:'Proprietário',turno:'Integral',tel:'(61) 99999-0001',salario:0},{nome:'Ana Ferreira',cargo:'Gerente',turno:'Diurno',tel:'(61) 99999-0002',salario:3200},{nome:'João Santos',cargo:'Cozinheiro',turno:'Diurno',tel:'(61) 99999-0003',salario:2400},{nome:'Maria Oliveira',cargo:'Auxiliar de Cozinha',turno:'Diurno',tel:'(61) 99999-0004',salario:1800},{nome:'Pedro Costa',cargo:'Garçom',turno:'Noturno',tel:'(61) 99999-0005',salario:1700},{nome:'Lucas Lima',cargo:'Garçom',turno:'Diurno',tel:'(61) 99999-0006',salario:1700},{nome:'Fernanda Ramos',cargo:'Bartender',turno:'Noturno',tel:'(61) 99999-0007',salario:1900}];
+  S.pessoal=[{nome:'Carlos Silva',cargo:'Proprietário',turno:'Integral',tel:'(61) 99999-0001',salario:0},{nome:'Ana Ferreira',cargo:'Gerente',turno:'Diurno',tel:'(61) 99999-0002',salario:3200},{nome:'João Santos',cargo:'Cozinheiro',turno:'Diurno',tel:'(61) 99999-0003',salario:2400},{nome:'Maria Oliveira',cargo:'Auxiliar de Cozinha',turno:'Diurno',tel:'(61) 99999-0004',salario:1800},{nome:'Pedro Costa',cargo:'Garçom',turno:'Noturno',tel:'(61) 99999-0005',salario:1700},{nome:'Lucas Lima',cargo:'Garçom',turno:'Diurno',tel:'(61) 99999-0006',salario:1700},{nome:'Fernanda Ramos',cargo:'Bartender',turno:'Noturno',tel:'(61) 99999-0007',salario:1900}];migrarPessoal();
   S.caixa={aberto:true,saldo:500,movs:[],gerente:'Ana Ferreira'};
   S.transacoes=[{hora:'08:00',tipo:'entrada',desc:'Abertura de caixa',cat:'Outros',valor:500,ts:Date.now()}];
   S.mesas[0].status='aberta';
@@ -1630,7 +1643,7 @@ function openMesaModal(pre){
   sel.innerHTML=S.mesas.filter(m=>m.status==='livre').map(m=>`<option value="${m.id}">Mesa ${m.num} (${m.cap} lugares)</option>`).join('');
   if(pre)sel.value=pre;if(!sel.options.length){toast('Nenhuma mesa livre!','error');return;}
   document.getElementById('sel-garcom').innerHTML=S.pessoal.filter(p=>['Garçom','Bartender'].includes(p.cargo)).map(p=>`<option>${p.nome}</option>`).join('');
-  if(S.user&&S.user.nome)document.getElementById('sel-garcom').value=S.user.nome;
+  if(S.user&&S.user.name==='Garçom'&&S.user.nome)document.getElementById('sel-garcom').value=S.user.nome;
   document.getElementById('modo-unified').checked=true;
   document.getElementById('div-nomes-pessoas').style.display='none';
   document.getElementById('div-nomes-pessoas').innerHTML='';
@@ -2294,14 +2307,51 @@ function renderMesasCad(){document.getElementById('mesas-cad-table').innerHTML=S
 function removeMesa(i){const m=S.mesas[i];S.mesas.splice(i,1);renderMesasCad();renderMesaGrid();audit('Mesa removida',m?`Mesa ${m.num}`:'');toast('Mesa removida.');}
 
 // PESSOAL
-const CICO={'Proprietário':'◆','Gerente':'◈','Cozinheiro':'◉','Auxiliar de Cozinha':'◎','Garçom':'⬡','Caixa':'◐','Bartender':'▣','Porteiro':'▦'};
+function validarAcesso(usuario,senha,exceto){
+  if(usuario&&!/^[a-z0-9._-]{3,20}$/i.test(usuario))return 'Usuário: 3 a 20 caracteres, só letras, números, ponto, hífen ou _.';
+  if(usuario&&sha256('bd|'+usuario.toLowerCase())===SUP.u)return 'Esse usuário é reservado.';
+  if(usuario&&usuarioEmUso(usuario,exceto))return 'Esse usuário já existe.';
+  if(senha&&!usuario)return 'Informe o usuário para criar a senha.';
+  if(senha&&senha.length<4)return 'A senha precisa ter pelo menos 4 caracteres.';
+  return '';
+}
 function addFuncionario(){
   const n=document.getElementById('func-nome').value.trim(),c=document.getElementById('func-cargo').value,t=document.getElementById('func-turno').value,tel=document.getElementById('func-tel').value.trim(),s=+document.getElementById('func-salario').value||0;
-  if(!n){toast('Informe o nome!','error');return;}S.pessoal.push({nome:n,cargo:c,turno:t,tel,salario:s});renderPessoal();
-  ['func-nome','func-tel','func-salario'].forEach(id=>document.getElementById(id).value='');
-  audit('Pessoal — cadastro',`${n} · ${c} · ${t}`);toast(`${n} cadastrado(a)!`);
+  const us=document.getElementById('func-usuario').value.trim(),pw=document.getElementById('func-senha').value;
+  if(!n){toast('Informe o nome!','error');return;}
+  const e=validarAcesso(us,pw,null);if(e){toast(e,'error');return;}
+  S.pessoal.push({nome:n,cargo:c,turno:t,tel,salario:s,usuario:us,senha:pw?hashSenha(pw):''});migrarPessoal();renderPessoal();
+  ['func-nome','func-tel','func-salario','func-usuario','func-senha'].forEach(id=>document.getElementById(id).value='');
+  audit('Pessoal — cadastro',`${n} · ${c} · ${t}${pw?' · com acesso':''}`);toast(`${n} cadastrado(a)!`);
 }
-function renderPessoal(){document.getElementById('pessoal-table').innerHTML=S.pessoal.map(p=>`<tr><td><span style="color:var(--mute)">${CICO[p.cargo]||'◦'}</span> <strong style="color:var(--ink)">${p.nome}</strong></td><td style="font-size:.81rem">${p.cargo}</td><td><span class="pill ${p.turno==='Folga'?'closed':'open'}">${p.turno}</span></td><td><span class="pill ${p.turno==='Folga'?'closed':'open'}">${p.turno==='Folga'?'Folga':'Ativo'}</span></td></tr>`).join('');}
+let funcEdit=-1;
+function editarFunc(i){
+  const p=S.pessoal[i];if(!p)return;
+  if(S.user&&S.user.name==='Gerente'&&p.cargo==='Proprietário'){toast('Só o proprietário altera esse cadastro.','error');return;}
+  funcEdit=i;
+  const g=id=>document.getElementById(id);
+  g('mf-nome').value=p.nome;g('mf-cargo').value=p.cargo;g('mf-turno').value=p.turno;g('mf-tel').value=p.tel||'';g('mf-salario').value=p.salario||'';
+  g('mf-usuario').value=p.usuario||'';g('mf-senha').value='';g('mf-sem').checked=false;
+  g('mf-info').textContent=p.senha?'Senha definida. Deixe a nova senha em branco para manter.':'Sem senha: este funcionário ainda não consegue entrar.';
+  openModal('modal-func');
+}
+function salvarFunc(){
+  const p=S.pessoal[funcEdit];if(!p)return;
+  const g=id=>document.getElementById(id);
+  const nome=g('mf-nome').value.trim(),us=g('mf-usuario').value.trim(),pw=g('mf-senha').value,sem=g('mf-sem').checked;
+  if(!nome){toast('Informe o nome!','error');return;}
+  const e=validarAcesso(us,sem?'':pw,p);if(e){toast(e,'error');return;}
+  const nomeAnt=p.nome;
+  p.nome=nome;p.cargo=g('mf-cargo').value;p.turno=g('mf-turno').value;p.tel=g('mf-tel').value.trim();p.salario=+g('mf-salario').value||0;
+  if(us)p.usuario=us;
+  let obs='';
+  if(sem){p.senha='';obs=' · acesso removido';}
+  else if(pw){p.senha=hashSenha(pw);obs=' · senha redefinida';}
+  migrarPessoal();renderPessoal();closeModal('modal-func');
+  audit('Pessoal — edição',`${nomeAnt}${nomeAnt!==nome?' → '+nome:''} · ${p.cargo} · ${p.turno}${obs}`);
+  toast(`${nome} atualizado(a)!`);
+}
+function renderPessoal(){document.getElementById('pessoal-table').innerHTML=S.pessoal.map((p,i)=>`<tr class="row-click" onclick="editarFunc(${i})" title="Editar"><td>${EMO_CARGO[p.cargo]||'◦'} <strong style="color:var(--ink)">${p.nome}</strong><span class="edit-ic">✎</span></td><td style="font-size:.81rem">${p.cargo}</td><td><span class="pill ${p.turno==='Folga'?'closed':'open'}">${p.turno}</span></td><td style="font-size:.78rem">${p.senha&&p.usuario?`<code>${p.usuario}</code>`:'<span class="pill closed">sem acesso</span>'}</td></tr>`).join('');}
 
 // CAIXA
 function abrirCaixa(){const gs=document.getElementById('cx-gerente');S.caixa.gerente=gs&&gs.value?gs.value:null;S.caixa.aberto=true;S.transacoes.unshift({hora:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),tipo:'entrada',desc:'Abertura de caixa',cat:'Outros',valor:0,ts:Date.now()});renderCaixa();audit('Caixa aberto',`Saldo: ${fmt(S.caixa.saldo)} · Gerente de plantão: ${S.caixa.gerente||'não definido'}`);toast('Caixa aberto!');}
